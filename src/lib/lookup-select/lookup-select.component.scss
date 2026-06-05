@@ -1,0 +1,20 @@
+/* container should not let children overflow */
+::ng-deep .p-dropdown .selected-item-container {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* the visible text: truncate with ellipsis and reserve room for icons */
+::ng-deep .p-dropdown .truncate-selected {
+  display: inline-block;
+  max-width: calc(100%); /* reserve space for clear X + dropdown arrow */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* extra safety: also pad the default label so PrimeNG icons don't overlap */
+::ng-deep .p-dropdown .p-dropdown-label {
+  box-sizing: border-box;
+}

@@ -1,0 +1,21 @@
+.under-review-note {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  border-radius: 4px;
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.under-review-note i {
+  font-size: 1.25rem;
+}
+
+:host label .required-mark,
+.required-mark {
+  color: #e24c4c !important;
+  font-weight: 700;
+  margin-inline-start: 0.125rem;
+}

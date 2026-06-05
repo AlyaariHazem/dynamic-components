@@ -1,0 +1,59 @@
+<p-dropdown
+  #dropdown
+  [options]="options"
+  [styleClass]="styleClass"
+  [(ngModel)]="value"
+  [placeholder]="placeholder | translate"
+  [disabled]="disabled"
+  (ngModelChange)="onValueChange($event)"
+  (onClear)="onClear()"
+  [appendTo]="appendTo"
+  [optionLabel]="optionLabel"
+  [optionValue]="optionValue"
+  [filter]="true"
+  [filterBy]="effectiveFilterBy"
+  [scrollHeight]="height"
+  [virtualScroll]="true"
+  [virtualScrollOptions]="virtualScrollOptions"
+  (onFilter)="onSearch($event)"
+  [showClear]="true"
+  [ngClass]="{ 'ng-invalid ng-dirty': isInvalid }"
+>
+  <!-- Selected value -->
+  <ng-template pTemplate="selectedItem">
+    @if(value){
+      <div class="d-flex gap-2">
+        @if(isEmployeeCombined){
+         <ng-container>
+            <span>
+              {{ getSelectedEmployeeNumber() }} - {{ getSelectedEmployeeName() | apiMergedLocale }}
+            </span>
+          </ng-container>
+        }@else {
+          <ng-container>
+          <span>{{ getOptionName() | apiMergedLocale }}</span>
+        </ng-container>
+        }
+
+      </div>
+    }
+  </ng-template>
+
+
+  <!-- Dropdown item -->
+  <ng-template let-option pTemplate="item">
+    <div class="d-flex gap-2">
+      @if(isEmployeeCombined){
+      <ng-container>
+          <span>
+            {{ getEmployeeNumber(option) }} - {{ getEmployeeName(option) | apiMergedLocale }}
+          </span>
+        </ng-container>
+      }@else {
+        <ng-container>
+          <span>{{ option[optionLabel] | apiMergedLocale }}</span>
+        </ng-container>
+      }
+    </div>
+  </ng-template>
+</p-dropdown>

@@ -1,0 +1,25 @@
+<div class="grid" *ngIf="languages && languages.length; else loadingBlock">
+  <div [ngClass]="columnClass" *ngFor="let lang of languages; trackBy: trackByLang">
+    <div class="flex flex-column gap-2 w-full">
+      <label [attr.for]="'loc-' + lang.name">
+        {{ labelPrefix | translate }} ({{ lang.name }})
+      </label>
+      <input
+        pInputText
+        class="w-full"
+        [id]="'loc-' + lang.name"
+        [style.direction]="lang.isRtl ? 'rtl' : 'ltr'"
+        [disabled]="disabled"
+        [value]="value[lang.name] || ''"
+        (input)="update(lang.name, $any($event.target).value)"
+        (blur)="onTouched()"
+      />
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingBlock>
+  <div class="p-2 text-color-secondary">
+    {{ 'Loading languages...' | translate }}
+  </div>
+</ng-template>

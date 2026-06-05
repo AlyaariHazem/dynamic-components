@@ -1,0 +1,33 @@
+{
+  "name": "dynamic-components-angular",
+  "version": "1.2.4",
+  "description": "Reusable configuration-driven PrimeNG dialog forms and localized inputs for Angular",
+  "keywords": [
+    "angular",
+    "primeng",
+    "dynamic-form",
+    "dialog",
+    "reactive-forms",
+    "nawras"
+  ],
+  "license": "UNLICENSED",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "peerDependencies": {
+    "@angular/animations": "^18.2.13",
+    "@angular/common": "^18.2.13",
+    "@angular/core": "^18.2.13",
+    "@angular/forms": "^18.2.13",
+    "@ngx-translate/core": "^15.0.0",
+    "primeflex": "^3.3.1",
+    "primeicons": "^7.0.0",
+    "primeng": "17.18.15",
+    "rxjs": "~7.8.0"
+  },
+  "sideEffects": false
+}

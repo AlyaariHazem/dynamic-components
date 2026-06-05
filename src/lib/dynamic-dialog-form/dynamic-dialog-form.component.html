@@ -1,0 +1,236 @@
+<div class="flex justify-content-center">
+  <p-dialog
+    [(visible)]="visible"
+    [modal]="true"
+    [style]="{ width: dialogWidth }"
+    [resizable]="false"
+    (onHide)="onCloseDialog()"
+  >
+    <ng-template pTemplate="header">
+      <div class="text-base text-white">
+        <span>{{ dialogTitle | translate }}</span>
+        <span
+          pBadge
+          [value]="editMode ? (('Edit') | translate) : (('New') | translate)"
+          severity="info"
+          class="badge"
+        ></span>
+      </div>
+    </ng-template>
+
+    <form [formGroup]="form">
+      @if (updateWorkflowStatus === 'Submitted') {
+        <div class="under-review-note">
+          <i class="pi pi-exclamation-triangle"></i>
+          <span>{{
+            'This form is under review and cannot be edited.' | translate
+          }}</span>
+        </div>
+      }
+
+      <div class="grid mt-2">
+        @for (field of displayFields; track trackByFieldName($index, field)) {
+          <div [ngClass]="field.columnClass || 'col-12'">
+            <div class="flex flex-column gap-2 w-full">
+              <label [attr.for]="field.name">
+                {{ field.label | translate }}
+                @if (field.required) {
+                  <span class="required-mark" aria-hidden="true">*</span>
+                }
+              </label>
+
+              @switch (field.type) {
+                <!-- text / number -->
+                @case ('text') {
+                  <input
+                    pInputText
+                    class="w-full"
+                    [id]="field.name"
+                    [formControlName]="field.name"
+                    [placeholder]="field.placeholder ? (field.placeholder | translate) : ''"
+                    [attr.inputmode]="field.numericOnly ? 'numeric' : null"
+                    (input)="field.numericOnly ? onNumericInput($event) : null"
+                  />
+                }
+                @case ('number') {
+                  <input
+                    pInputText
+                    class="w-full"
+                    [id]="field.name"
+                    [formControlName]="field.name"
+                    [placeholder]="field.placeholder ? (field.placeholder | translate) : ''"
+                    [attr.inputmode]="field.numericOnly ? 'numeric' : 'decimal'"
+                    (input)="field.numericOnly ? onNumericInput($event) : null"
+                  />
+                }
+
+                <!-- dropdown -->
+                @case ('dropdown') {
+                  <p-dropdown
+                    [options]="field.options"
+                    [optionLabel]="field.optionLabel || 'label'"
+                    [optionValue]="field.optionValue || 'value'"
+                    styleClass="w-full"
+                    [filterBy]="field.filterBy || field.optionLabel || 'label'"
+                    appendTo="body"
+                    [filter]="field.filter ?? false"
+                    [showClear]="field.showClear ?? false"
+                    [placeholder]="field.placeholder ? (field.placeholder | translate) : ''"
+                    [formControlName]="field.name"
+                    [disabled]="isFieldDisabled(field)"
+                  ></p-dropdown>
+                }
+
+                <!-- lookup -->
+                @case ('lookup') {
+                  @if (field.entity) {
+                    <app-lookup-select
+                      [entity]="field.entity"
+                      [module]="field.module ?? 'SanedSharedData'"
+                      [version]="field.version ?? 'v1.2'"
+                      [type]="field.lookupType"
+                      [styleClass]="field.styleClass ?? 'w-full'"
+                      [filterBy]="field.filterBy ?? 'text'"
+                      [optionValue]="field.optionValue ?? 'id'"
+                      [optionLabel]="field.optionLabel ?? 'text'"
+                      [appendTo]="field.appendTo ?? 'body'"
+                      [placeholder]="field.placeholder ?? 'Select ...'"
+                      [formControlName]="field.name"
+                      [disabled]="isFieldDisabled(field)"
+                      [sReadOnly]="field.sReadOnly ?? false"
+                      [getAll]="field.getAll ?? false"
+                      [functionName]="field.functionName"
+                      [query]="field.query ?? {}"
+                      [editMode]="editMode"
+                      [selectFirstOnLoad]="field.selectFirstOnLoad ?? false"
+                      [searchDebounce]="field.searchDebounce ?? 400"
+                      [isInvalid]="showRequiredError(field)"
+                    ></app-lookup-select>
+                  }
+                }
+
+                <!-- date -->
+                @case ('date') {
+                  <p-calendar
+                    styleClass="w-full calendar"
+                    appendTo="body"
+                    [formControlName]="field.name"
+                    [placeholder]="field.placeholder ? (field.placeholder | translate) : ''"
+                    [dateFormat]="field.dateFormat ?? 'dd/mm/yy'"
+                    [showTime]="field.showTime ?? false"
+                    [showIcon]="true"
+                    [showButtonBar]="true"
+                    [disabled]="isFieldDisabled(field)"
+                  ></p-calendar>
+                }
+
+                <!-- radio -->
+                @case ('radio') {
+                  <div
+                    [ngClass]="
+                      field.radioLayout === 'vertical'
+                        ? 'flex flex-column gap-2'
+                        : 'flex flex-wrap gap-3'
+                    "
+                  >
+                    @for (opt of getFieldOptions(field); track opt) {
+                      <div class="flex align-items-center gap-2">
+                        <p-radioButton
+                          [formControlName]="field.name"
+                          [value]="getOptionValue(opt, field)"
+                          [inputId]="field.name + '-' + getOptionValue(opt, field)"
+                          [disabled]="isFieldDisabled(field) || !!opt.disabled"
+                        ></p-radioButton>
+                        <label [for]="field.name + '-' + getOptionValue(opt, field)">
+                          {{ getOptionLabel(opt, field) | translate }}
+                        </label>
+                      </div>
+                    }
+                  </div>
+                }
+
+                <!-- checkbox -->
+                @case ('checkbox') {
+                  <div class="flex align-items-center gap-2">
+                    <p-checkbox
+                      [formControlName]="field.name"
+                      [binary]="field.binary ?? true"
+                      [inputId]="field.name"
+                      [disabled]="isFieldDisabled(field)"
+                    ></p-checkbox>
+                    @if (field.checkboxLabel) {
+                      <label [for]="field.name">
+                        {{ field.checkboxLabel | translate }}
+                      </label>
+                    }
+                  </div>
+                }
+
+                <!-- textarea -->
+                @case ('textarea') {
+                  <textarea
+                    pInputTextarea
+                    class="w-full"
+                    [id]="field.name"
+                    [formControlName]="field.name"
+                    [rows]="field.rows ?? 3"
+                    [autoResize]="field.autoResize ?? false"
+                    [placeholder]="field.placeholder ? (field.placeholder | translate) : ''"
+                    [disabled]="isFieldDisabled(field)"
+                  ></textarea>
+                }
+
+                <!-- file upload -->
+                @case ('file') {
+                  <div class="flex flex-column gap-2">
+                    <p-fileUpload
+                      mode="basic"
+                      [chooseLabel]="(field.chooseLabel ?? 'Choose') | translate"
+                      [accept]="field.accept"
+                      [multiple]="field.multiple ?? false"
+                      [maxFileSize]="field.maxFileSize"
+                      [disabled]="isFieldDisabled(field)"
+                      (onSelect)="onFileSelect($event, field.name)"
+                      (onClear)="onFileClear(field.name)"
+                    ></p-fileUpload>
+                    @if (getFileDisplayName(field)) {
+                      <small class="text-color-secondary">
+                        {{ getFileDisplayName(field) }}
+                      </small>
+                    }
+                  </div>
+                }
+              }
+
+              @if (showRequiredError(field)) {
+                <small class="text-red-500">
+                  {{ 'Required' | translate }}
+                </small>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (hasCustomFields && effectiveCustomFieldsConfig; as cfg) {
+        <lib-localized-inputs
+          formControlName="customFields"
+          [excludeLangNames]="cfg.excludeLangNames ?? ['English']"
+          [labelPrefix]="cfg.labelPrefix"
+          [placeholder]="cfg.placeholder ?? 'Enter name in'"
+          [columnClass]="cfg.columnClass ?? 'col-12 md:col-6'"
+          [endpoint]="cfg.endpoint"
+        ></lib-localized-inputs>
+      }
+    </form>
+
+    <div class="flex w-full justify-content-center flex-wrap mt-3">
+      <p-button
+        [label]="editMode ? (('Update') | translate) : (('Save') | translate)"
+        styleClass="p-button-rounded p-button-sm p-button-raised"
+        (click)="onSubmit()"
+        [disabled]="!form.valid || isDisabled()"
+      ></p-button>
+    </div>
+  </p-dialog>
+</div>
